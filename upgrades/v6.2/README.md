@@ -28,7 +28,7 @@ This release ships **Linux binaries only**, as `v6.1.0` did.
 
 ## What changes
 
-14 accounts are recovery-locked. A locked account can only send coins to the recovery address `zig1czjthle62j7uqc7qpx5qrwcd5ydevyp0d9zpqm`, in a transaction whose fee is paid by `zig1l9pfysxt0qdup6f97xfrygf2ueygm7epwfs359`. Every other account is unaffected. `app.toml` and `config.toml` need no changes.
+14 accounts are recovery-locked. A locked account can only send coins to the recovery address `zig1czjthle62j7uqc7qpx5qrwcd5ydevyp0d9zpqm`, in a transaction whose fee is paid by `zig1l9pfysxt0qdup6f97xfrygf2ueygm7epwfs359`. Every other account is unaffected. `app.toml` needs no changes, and `config.toml` needs one for this restart only, see below.
 
 ## Swap the binary
 
@@ -41,13 +41,21 @@ From the extracted `zigchaind-v6.2.0-linux-amd64/` folder:
 
 ```bash
 sudo systemctl stop zigchaind                  # if it is still running
+pgrep -a zigchaind                             # must print nothing
+```
+
+A halted `v6.1.0` can ignore `SIGTERM` and keep holding the database lock, and then `v6.2.0` fails to start. If `pgrep` still lists a `zigchaind` process, `kill -9` it. The last committed block is 14,198,858, so this loses nothing.
+
+```bash
 sudo install -m 0755 ./zigchaind $(which zigchaind)
 zigchaind version                              # expect: v6.2.0
 ```
 
+If `double_sign_check_height` in `config.toml` is above `0`, set it to `0` for this restart. Otherwise the node finds its own signatures on the blocks before the halt and refuses to start. You can restore your value once the chain is producing blocks again.
+
 If you set `halt-height` (in `app.toml` or with `--halt-height`) to stop at the halt, set it back to `0` before you start, or the node stops again immediately.
 
-**Cosmovisor:** there is no upgrade plan for this swap, so cosmovisor does not switch binaries by itself. Replace the binary that `$DAEMON_HOME/cosmovisor/current/bin/zigchaind` points to.
+**Cosmovisor:** there is no upgrade plan for this swap, so cosmovisor does not switch binaries by itself. Either replace the binary that `$DAEMON_HOME/cosmovisor/current/bin/zigchaind` points to, or stop cosmovisor and run `v6.2.0` directly.
 
 Keep a snapshot of `data/` and your `v6.1.0` binary before you start.
 
