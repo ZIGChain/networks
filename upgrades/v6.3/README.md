@@ -7,7 +7,7 @@ Every node moves to `v6.3.0` at the `v6.3` upgrade height, TestNet first, then M
 | Upgrade from | `v6.1.0` | `v6.2.0` or `v6.2.1` |
 | Upgrade to | `v6.3.0` | `v6.3.0` |
 | Plan name | `v6.3` | `v6.3` |
-| Height | **9,178,000** | **14,595,000** |
+| Height | **9,178,000** | **14,596,400** |
 | Estimated time | Tue 2026-12-15 ~09:00 UTC | Thu 2026-12-17 ~09:00 UTC |
 | Proposal | #TBD | #TBD |
 
@@ -72,7 +72,7 @@ curl -s localhost:26657/status | jq '.result.sync_info.latest_block_height'
 
 Check the commit, not the CometBFT version: it still reports `0.38.26`.
 
-The node logs `Upgrade v6.3 complete` at the upgrade height. On TestNet it also logs `upgrade height differs from the expected height`. That warning is expected and harmless.
+The node logs `Upgrade v6.3 complete` at the upgrade height. It also logs `upgrade height differs from the expected height` (`expected=14595000`) on both networks. The binary carries an earlier planned MainNet height, so that warning is expected and harmless.
 
 At startup the node logs two `recovery lock config` lines. These values must match; if they don't, stop and report it to the team:
 
