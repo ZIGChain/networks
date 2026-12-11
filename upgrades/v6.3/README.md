@@ -28,8 +28,8 @@ Checksums: [`SHA256SUMS-v6.3.0.txt`](https://github.com/ZIGChain/networks/raw/re
 ## What changes
 
 - **Web3Auth recovery lock.** 34 wallets exposed by the November 2026 compromise of Web3Auth-created Keplr keys are locked from the upgrade height until 2027-12-17 09:00 UTC. They can only move funds to the recovery address `zig1ng0kmvd2rz7mzh9x6227n8mqc43whn58fes0d6`, undelegate and withdraw rewards, with the fee paid by a Web3Auth fee payer.
-- **Go 1.26.12** fixes GO-2026-6859, a crash any client can trigger in the node's RPC, REST and EVM JSON-RPC servers.
-- No other account is affected. There are no store migrations, and `app.toml` and `config.toml` stay as they are.
+- The release ships the Go 1.26.12 security fixes.
+- No other account is affected. There are no store migrations, and `app.toml` needs no changes. `config.toml` may need one for the restart only, see [`double_sign_check_height`](#double_sign_check_height).
 
 ## Upgrade
 
@@ -58,6 +58,10 @@ sudo systemctl start zigchaind
 ```
 
 Do not set `halt-height`. The node stops on its own at the upgrade height.
+
+### `double_sign_check_height`
+
+If `double_sign_check_height` in `config.toml` is above `0`, set it to `0` before the node restarts on `v6.3.0`. Otherwise the node finds its own signatures on the blocks before the halt and refuses to start. You can restore your value once the chain is producing blocks again.
 
 ## Verify
 
