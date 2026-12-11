@@ -1,20 +1,23 @@
 # ZIGChain v6.3 Upgrade
 
-**Governance software upgrade on MainNet.** MainNet (`zigchain-1`) halts at the `v6.3` upgrade height, and every validator restarts on `v6.3.0`. The upgrade adds a second group to the recovery lock, covering the ZIGChain wallets exposed by the November 2026 compromise of Web3Auth-created Keplr keys.
+ZIGChain `v6.3.0` through the `v6.3` governance upgrade, on TestNet first and then on MainNet. The upgrade adds a second group to the recovery lock, covering the ZIGChain wallets exposed by the November 2026 compromise of Web3Auth-created Keplr keys. It also ships the Go 1.26.12 security fixes.
 
-**Consensus-breaking.** A `v6.2.x` node cannot follow the chain past the upgrade height. Install `v6.3.0` only at the upgrade height, never earlier: the Web3Auth lock applies whenever `v6.3.0` runs.
+The two networks start from different versions: **TestNet (`zig-test-2`) runs `v6.1.0`**, because the `v6.2` swap was MainNet only, and **MainNet (`zigchain-1`) runs `v6.2.0` or `v6.2.1`**. Both go straight to `v6.3.0`.
 
-> **MainNet only.** TestNet (`zig-test-2`) is not part of this upgrade.
+**Consensus-breaking.** An older node cannot follow the chain past the upgrade height. Install `v6.3.0` only at the upgrade height, never earlier: the Web3Auth lock applies whenever `v6.3.0` runs.
 
 ## Coordinates
 
-| Field | Mainnet (`zigchain-1`) |
-|-------|------------------------|
-| Mechanism | governance software upgrade, proposal **#TBD** |
-| Upgrade plan name | `v6.3` |
-| Binary version | `v6.3.0`, from `v6.2.0` or `v6.2.1` |
-| Upgrade height | **14,595,000** |
-| Estimated time | 2026-12-17 09:00 UTC, which moves with block times |
+| Field | Testnet (`zig-test-2`) | Mainnet (`zigchain-1`) |
+|-------|------------------------|------------------------|
+| Mechanism | governance software upgrade | governance software upgrade |
+| Upgrade plan name | `v6.3` | `v6.3` |
+| Binary version | `v6.3.0`, from `v6.1.0` | `v6.3.0`, from `v6.2.0` or `v6.2.1` |
+| Proposal | **#TBD**, submitted Mon 2026-12-14 | **#TBD**, submitted Tue 2026-12-15 |
+| Upgrade height | **9,178,000** (Tue 2026-12-15 ~09:00 UTC) | **14,595,000** (Thu 2026-12-17 ~09:00 UTC) |
+| Status | scheduled | scheduled |
+
+> Proposal links are filled in once each proposal is submitted. The **height is authoritative**. Any time given next to it is an estimate from the current block rate and will drift.
 
 ## Binaries
 
@@ -30,60 +33,99 @@ This release ships **macOS binaries again** (`darwin-arm64`, `darwin-amd64`), al
 
 ## What changes
 
-- **Web3Auth recovery lock.** The recovery lock becomes one lock with two groups. The PermaPod group from `v6.2.0` is unchanged. The new Web3Auth group locks 34 wallets until 2027-12-17 09:00 UTC.
+- **Web3Auth recovery lock.** The recovery lock becomes one lock with two groups. The new Web3Auth group locks 34 wallets from the upgrade height until 2027-12-17 09:00 UTC, on both networks.
 - A locked Web3Auth wallet may only send to the Web3Auth recovery address `zig1ng0kmvd2rz7mzh9x6227n8mqc43whn58fes0d6`, undelegate, cancel an unbonding, withdraw rewards, and set its withdraw address to itself or to the recovery address. Each of these must be in a transaction it signs, with the fee paid by one of the two Web3Auth fee payers (`zig1mhwea2pnk7td6pt44fwl2r8vx4nhm2dcqmz2en` or `zig1m0rl5rjq8djmzm9heqzhwlxd8l7aj4v3d2n20f`). Everything else is refused. A transaction may not involve wallets of both groups, and one group's fee payer cannot pay for the other group.
+- **PermaPod group.** On MainNet its behaviour, list and fork height are unchanged from `v6.2.0`. On TestNet it is compiled in but never activates (`activates=false`), as in `v6.2.0`.
 - **At the upgrade height** the handler resets the withdraw address of every Web3Auth wallet to the wallet itself. It also makes the Web3Auth recovery address and fee payers plain accounts, converting any vesting account created at those addresses.
-- **Go 1.26.12** fixes GO-2026-6859, a crash any client can trigger in the node's HTTP/1 servers (CometBFT RPC, REST, EVM JSON-RPC), along with the 2026-12-08 Go security fixes.
+- **Go 1.26.12** fixes GO-2026-6859, a crash any client can trigger in the node's HTTP/1 servers (CometBFT RPC, REST, EVM JSON-RPC), along with the 2026-12-08 `net/http`, `mime` and `mime/multipart` security fixes.
+- **Dependency updates** (OpenTelemetry v1.47.0, `klauspost/compress` v1.20.2, `golang.org/x/net` v0.64.0, `go-jose` v4.1.6) clear advisories in code `zigchaind` rarely or never reaches.
 - Every other account is unaffected. There are no store migrations, and `app.toml` and `config.toml` need no changes.
 
-Coming from `v6.2.0`, you also get the `v6.2.1` changes: stored CosmWasm contracts recompile the first time they run, so their first calls are slower, and `debug_trace*` accepts go-ethereum's named tracers (`callTracer` and others) again. See the [changelog](https://github.com/ZIGChain/zigchain/blob/main/CHANGELOG.md).
+The `v6.2.1` changes come along on both networks. `debug_trace*` accepts go-ethereum's named tracers (`callTracer` and others) again, and stored CosmWasm contracts recompile the first time they run, so their first calls after the upgrade are slower.
 
-## Upgrade with Cosmovisor
+## Upgrade through governance
 
-Put the binary in place before the upgrade height. Cosmovisor switches to it when the chain halts.
+The proposal schedules the `v6.3` plan at a height. This is a coded upgrade, so **do not set `halt-height`**: the running binary stops on its own at the upgrade height.
+
+### 1. Vote
+
+```bash
+# TestNet
+zigchaind tx gov vote <proposal-id> yes --from <your-key> \
+  --chain-id zig-test-2 --node https://public-zigchain-testnet-rpc.numia.xyz \
+  --gas auto --gas-adjustment 1.5 --gas-prices 2500000000azig
+
+# MainNet
+zigchaind tx gov vote <proposal-id> yes --from <your-key> \
+  --chain-id zigchain-1 --node https://public-zigchain-rpc.numia.xyz \
+  --gas auto --gas-adjustment 1.5 --gas-prices 2500000000azig
+```
+
+### 2. Stage the binary
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS-v6.3.0.txt
 tar -xzf zigchaind-v6.3.0-linux-amd64.tar.gz
-
-mkdir -p $DAEMON_HOME/cosmovisor/upgrades/v6.3/bin
-cp zigchaind-v6.3.0-linux-amd64/zigchaind $DAEMON_HOME/cosmovisor/upgrades/v6.3/bin/
-$DAEMON_HOME/cosmovisor/upgrades/v6.3/bin/zigchaind version   # expect: v6.3.0
 ```
 
-The folder name must be `v6.3`, the plan name, exactly.
+- **Cosmovisor:** place it at `$DAEMON_HOME/cosmovisor/upgrades/v6.3/bin/zigchaind`. The folder name must be `v6.3`, the plan name, exactly.
 
-## Upgrade manually
+  ```bash
+  mkdir -p $DAEMON_HOME/cosmovisor/upgrades/v6.3/bin
+  cp zigchaind-v6.3.0-linux-amd64/zigchaind $DAEMON_HOME/cosmovisor/upgrades/v6.3/bin/
+  $DAEMON_HOME/cosmovisor/upgrades/v6.3/bin/zigchaind version   # expect: v6.3.0
+  ```
 
-Wait until the node halts at height 14,595,000 and logs `UPGRADE "v6.3" NEEDED at height: 14595000`. Then:
+- **Manual:** keep it staged next to your current binary. Do not replace anything yet.
+
+Keep a snapshot of `data/` and your current binary (`v6.1.0` on TestNet, `v6.2.x` on MainNet) before the height.
+
+### 3. At the upgrade height
+
+Your node logs `UPGRADE "v6.3" NEEDED at height: <height>` (9178000 on TestNet, 14595000 on MainNet) and stops. Cosmovisor swaps the binary and restarts it.
+
+Manually, from the extracted `zigchaind-v6.3.0-linux-amd64/` folder:
 
 ```bash
 sudo systemctl stop zigchaind
-sudo install -m 0755 ./zigchaind-v6.3.0-linux-amd64/zigchaind $(which zigchaind)
+sudo install -m 0755 ./zigchaind $(which zigchaind)
 zigchaind version                              # expect: v6.3.0
 sudo systemctl start zigchaind
 ```
 
-If you start `v6.3.0` before the upgrade height, it stops with `BINARY UPDATED BEFORE TRIGGER`. Switch back to `v6.2.x` until the halt.
-
-Keep a snapshot of `data/` and your `v6.2.x` binary before you start.
+If you start `v6.3.0` before the upgrade height, it stops with `BINARY UPDATED BEFORE TRIGGER`. Switch back to your previous binary until the halt.
 
 ## Verify after the upgrade
 
-The node logs `Upgrade v6.3 complete` in the upgrade block. At every startup it logs one `recovery lock config` line per group. On `zigchain-1` they must show:
+The node logs `Upgrade v6.3 complete` in the upgrade block.
+
+On TestNet the upgrade block also logs this warning. It is expected, because the Web3Auth group records the MainNet height:
 
 ```
-group=permapod mode=release test_values=false chain_id=zigchain-1 fork_height=14198859 activates=true
-  recovery_address=zig1czjthle62j7uqc7qpx5qrwcd5ydevyp0d9zpqm fee_payers=1
+v6.3: upgrade height differs from the expected height height=9178000 expected=14595000
+```
+
+At every startup the node logs one `recovery lock config` line per group. The fields below must match exactly. A different value means a different binary: stop and report it to the team.
+
+**TestNet (`zig-test-2`):**
+
+```
+recovery lock config group=permapod mode=release test_values=false chain_id=zig-test-2
+  fork_height=0 activates=false frozen_contracts=0
+  recovery_address=zig1czjthle62j7uqc7qpx5qrwcd5ydevyp0d9zpqm
+  fee_payers=1 fee_payers_sha256=5414c3217be0ad742185c7be3ac6dc81d26c68f0cabe0d7e127e84cf4503f8cb
   list_count=14 list_sha256=faa73709d6804e66f9721c10253060069389beaea63e49e6c1d5ef9eb5b77124
 
-group=web3auth mode=release test_values=false chain_id=zigchain-1 expected_upgrade_height=14595000
-  expiry=2027-12-17T09:00:00Z recovery_address=zig1ng0kmvd2rz7mzh9x6227n8mqc43whn58fes0d6
+recovery lock config group=web3auth mode=release test_values=false chain_id=zig-test-2
+  activation="v6.3 upgrade height" expected_upgrade_height=14595000 expiry=2027-12-17T09:00:00Z
+  recovery_address=zig1ng0kmvd2rz7mzh9x6227n8mqc43whn58fes0d6
   fee_payers=2 fee_payers_sha256=ce80738c2aa9de2cd9afbc743d577f4118d68a9b3d033b77cee776bd01408891
   list_count=34 list_sha256=bf5841dc2b42b2f0c80420eecb3847b4dc1e5914fea4f70a6ae94199ff44f1f8
 ```
 
-A different value means a different binary. Stop and report it to the team.
+**MainNet (`zigchain-1`):** the same values, except `chain_id=zigchain-1` on both lines and, on the PermaPod line, `fork_height=14198859 activates=true`.
+
+Then check the commit and that blocks advance:
 
 ```bash
 zigchaind version --long | grep '^commit'      # commit: 5e92985798d518e00521baa6bf32c840c5e2cf44
@@ -94,4 +136,4 @@ CometBFT still reports itself as `0.38.26`, so check the commit rather than the 
 
 ## Rollback
 
-**Not possible after height 14,595,000.** A `v6.2.x` node cannot process the upgrade block. If the upgrade fails, wait for instructions from the team in the validator channels.
+**Not possible after the upgrade height.** A `v6.1.0` or `v6.2.x` node cannot process the upgrade block. If the upgrade fails, wait for instructions from the team in the validator channels. Do not use `--unsafe-skip-upgrades` on your own: that forks your node off the network.
