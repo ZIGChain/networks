@@ -1,0 +1,6 @@
+cccf1a93fcf024546599e98ade7c42aafab7dca73d3070cee8e95c1f806012e6  zigchaind-v6.3.0-darwin-amd64
+51893df5a92ecc1391ae56b6a2c6be05ccc164c55bc7ebec020b603697ec59e1  zigchaind-v6.3.0-darwin-amd64.tar.gz
+54f7e65e74f4fc2a618798272a2d71d9fa40d5d70231985c41cc30f19c4d85f6  zigchaind-v6.3.0-darwin-arm64
+38ce6e42a523d21b70509455836da8fc7613f5eecee4c286c74eba8ba9782576  zigchaind-v6.3.0-darwin-arm64.tar.gz
+d5d7af001694e73b64506314003b857ded4b1f72c3e20a40bdcbf080f435102f  zigchaind-v6.3.0-linux-amd64
+555daab34073fa8dd69f1e6b21dbc8458bdd983fe17a27e60d5ef5dcec2ee94e  zigchaind-v6.3.0-linux-amd64.tar.gz
