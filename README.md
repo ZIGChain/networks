@@ -7,7 +7,7 @@ At any given time, there will be multiple active networks:
 | Network     | Status | Version (Binary Version) | Description                                                       |
 |-------------|--------|--------------------------|-------------------------------------------------------------------|
 | **mainnet** | ✔️     | v6 (v6.0.0)               | The production-ready ZIGChain mainnet.                            |
-| **testnet** | ✔️     | v6 (v6.0.0)               | The public ZIGChain testnet for developers and ecosystem testing. |
+| **testnet** | ✔️     | v6.3 (v6.3.0)             | The public ZIGChain testnet for developers and ecosystem testing. |
 
 Each network has a dedicated directory containing essential configuration details. These directories include:
 

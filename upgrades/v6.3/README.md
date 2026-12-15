@@ -9,7 +9,8 @@ Every node moves to `v6.3.0` at the `v6.3` upgrade height, TestNet first, then M
 | Plan name | `v6.3` | `v6.3` |
 | Height | **9,178,000** | **14,596,400** |
 | Estimated time | Tue 2026-12-15 ~09:00 UTC | Thu 2026-12-17 ~09:00 UTC |
-| Proposal | #TBD | #TBD |
+| Proposal | [#132](https://explorer.nodestake.org/zigchain-testnet/gov/132), passed Mon 2026-12-14 12:55 UTC | #TBD |
+| Status | upgraded, running `v6.3.0` since 9,178,000 | scheduled |
 
 The height is what counts. The time is an estimate and moves with block times.
 
